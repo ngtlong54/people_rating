@@ -159,7 +159,7 @@ footer{text-align:center;margin-top:28px}
     b.onclick = fn;
     return b;
   }
-  function show(nodes) { document.body.classList.remove('sliding'); msg.textContent = ''; app.replaceChildren.apply(app, nodes); window.scrollTo(0, 0); }
+  function show(nodes) { document.body.classList.remove('sliding'); msg.textContent = ''; app.replaceChildren.apply(app, nodes.filter(Boolean)); window.scrollTo(0, 0); }
   function error(e) {
     var text = String((e && e.message) || e).replace(/^Error: /, '');
     if (text.indexOf('HET_PHIEN') >= 0) { token = null; loginView(); text = 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'; }
@@ -177,6 +177,13 @@ footer{text-align:center;margin-top:28px}
       map.get(x.section).push(x);
     });
     return out;
+  }
+  // Đổi năm khi hiển thị: 2027 thành 2026, riêng câu mong đợi năm sau 2028 thành 2027
+  function nam(s) {
+    return String(s).normalize('NFC').replace(/(đạt được điều gì trong )?(năm\s+)(202[78])/gi, function (all, wish, word, year) {
+      if (wish) return year === '2028' ? wish + word + '2027' : all;
+      return year === '2027' ? word + '2026' : all;
+    });
   }
   function avg(list) { return list.length ? list.reduce(function (s, n) { return s + n; }, 0) / list.length : 0; }
   function meters(answers) {
@@ -353,7 +360,7 @@ footer{text-align:center;margin-top:28px}
       return [
         h('div', { className: 'card slide' },
           head('Câu ' + current + '/' + total + ' · ' + q.section, current),
-          h('label', { htmlFor: 'answer', className: 'question' }, q.text),
+          h('label', { htmlFor: 'answer', className: 'question' }, nam(q.text)),
           h('div', { className: 'stars' }, stars, word),
           text),
         controlsRow(current === total ? 'Xong câu hỏi →' : 'Tiếp theo →'),
@@ -377,7 +384,7 @@ footer{text-align:center;margin-top:28px}
           h('div', { className: 'big' }, avg(scored).toFixed(2) + '/5'),
           questions.map(function (q, i) {
             return h('div', { className: 'qa review' },
-              h('div', {}, h('div', {}, (i + 1) + '. ' + q.text), goldStars(answerOf(q).stars)),
+              h('div', {}, h('div', {}, (i + 1) + '. ' + nam(q.text)), goldStars(answerOf(q).stars)),
               button('Sửa', function () { go(i + 1); }));
           })),
         controls];
@@ -485,9 +492,9 @@ footer{text-align:center;margin-top:28px}
           return h('details', { className: 'card' },
             h('summary', {}, r.user + (who ? ' · ' + who.reviewer + ' (' + who.relation + ')' : '') + ' ', goldStars(r.average), ' ' + r.average.toFixed(2)),
             who ? h('p', { className: 'mute' }, new Date(who.time).toLocaleString('vi-VN') + (who.reviewee !== who.person ? ' · tên ghi trong phiếu: ' + who.reviewee : '')) : null,
-            who && who.note ? h('p', {}, 'Lời nhắn thêm: ' + who.note) : null,
+            who && who.note ? h('p', {}, 'Lời nhắn thêm: ' + nam(who.note)) : null,
             r.answers.map(function (a) {
-              return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + a.question), goldStars(a.stars), h('p', {}, a.answer));
+              return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + nam(a.question)), goldStars(a.stars), h('p', {}, nam(a.answer)));
             }));
         }))]);
     }).catch(function (e) { publicError(mine, e); });
@@ -564,9 +571,9 @@ footer{text-align:center;margin-top:28px}
         h('summary', {}, r.reviewer + ' → ' + r.person + ' ', goldStars(r.average), ' ' + r.average.toFixed(2)),
         h('p', { className: 'mute' }, r.relation + ' · ' + new Date(r.time).toLocaleString('vi-VN') + (r.reviewee !== r.person ? ' · tên ghi trong phiếu: ' + r.reviewee : '')),
         r.answers.map(function (a) {
-          return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + a.question), goldStars(a.stars), h('p', {}, a.answer));
+          return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + nam(a.question)), goldStars(a.stars), h('p', {}, nam(a.answer)));
         }),
-        r.note ? h('div', { className: 'qa' }, h('h3', {}, 'Lời nhắn thêm'), h('p', {}, r.note)) : null,
+        r.note ? h('div', { className: 'qa' }, h('h3', {}, 'Lời nhắn thêm'), h('p', {}, nam(r.note))) : null,
         del);
     }
     filter.onchange = draw;
