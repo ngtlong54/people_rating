@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Patrick+Hand&display=swap">
 <script>
 // DÁN LINK APPS SCRIPT (kết thúc bằng /exec) vào giữa hai dấu nháy ở dòng dưới
-window.API_URL = 'https://script.google.com/macros/s/AKfycbwNw309GysTUVpz7n4EdVowT7ps93ww95OGQ8yVIctg47D-itXZ8DHRMns0hAOSTM0Isw/exec';
+window.API_URL = 'https://script.google.com/macros/s/AKfycbzlNFgVdaBbOn7mwdzHLCxKOkzIjoJ4ZA_jIzKmBaGP7SFiCjrRzJ3z_5zePmyam7-mdA/exec';
 </script>
 <style>
 /* Sổ ghi chú năm mới: giấy ô ly, giấy nhớ, mực đỏ. Chỉ dùng giao diện sáng. */
@@ -84,12 +84,30 @@ input.pick{width:22px;height:22px;flex:none;accent-color:var(--red)}
 .dots button.now{border:2px solid var(--red)}
 .review{display:flex;gap:10px;justify-content:space-between;align-items:center}
 .review>div{min-width:0}
+/* Hiệu ứng chỉ dùng transform và opacity để không giật trên máy yếu */
 @media (prefers-reduced-motion:no-preference){
-.from-right{animation:from-right .25s ease-out}
-.from-left{animation:from-left .25s ease-out}
-@keyframes from-right{from{transform:translateX(24px);opacity:.4}}
-@keyframes from-left{from{transform:translateX(-24px);opacity:.4}}
+.from-right{animation:from-right .35s cubic-bezier(.2,.8,.2,1)}
+.from-left{animation:from-left .35s cubic-bezier(.2,.8,.2,1)}
+.hny{animation:stick .6s cubic-bezier(.3,1.5,.5,1) backwards}
+.rank{animation:pin .45s cubic-bezier(.3,1.4,.5,1) backwards;transition:transform .2s}
+.stars button{transition:transform .15s}
+.stars button.pop{animation:pop .35s ease-out backwards}
+button{transition:transform .15s}
+details[open]>:not(summary),.big{animation:rise .3s ease-out backwards}
+@media (hover:hover){
+button:not(:disabled):hover{transform:translateY(-2px)}
+.stars button:hover{transform:scale(1.2) rotate(-8deg)}
+.rank:hover{transform:translateY(-3px) rotate(-.4deg)}
 }
+button:not(:disabled):active{transform:translate(1px,1px)}
+@keyframes from-right{from{transform:translateX(40px) rotate(1deg);opacity:0}}
+@keyframes from-left{from{transform:translateX(-40px) rotate(-1deg);opacity:0}}
+@keyframes stick{from{transform:translateY(-24px) rotate(-7deg) scale(1.08);opacity:0}}
+@keyframes pin{from{transform:translateY(18px) rotate(-2deg);opacity:0}}
+@keyframes pop{50%{transform:scale(1.45) rotate(12deg)}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+}
+.confetti{position:fixed;top:-16px;width:8px;height:14px;pointer-events:none;z-index:9}
 body{overflow-x:hidden}
 footer{text-align:center;margin-top:28px}
 .other{margin-top:12px}
@@ -184,6 +202,21 @@ footer{text-align:center;margin-top:28px}
       if (wish) return year === '2028' ? wish + word + '2027' : all;
       return year === '2027' ? word + '2026' : all;
     });
+  }
+  // Pháo giấy khi gửi phiếu xong, tự xóa sau khi rơi
+  function confetti() {
+    if (!document.body.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var colors = ['#c0392b', '#eda100', '#3f8f6b', '#3d6fb4', '#e87a9f'];
+    for (var i = 0; i < 40; i++) {
+      var bit = h('i', { className: 'confetti' });
+      bit.style.left = Math.random() * 100 + 'vw';
+      bit.style.background = colors[i % colors.length];
+      document.body.append(bit);
+      bit.animate([{ transform: 'translate3d(0,0,0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate3d(' + (Math.random() * 120 - 60) + 'px,105vh,0) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: .6 }],
+        { duration: 1600 + Math.random() * 1200, delay: Math.random() * 300, easing: 'cubic-bezier(.3,.4,.6,1)', fill: 'backwards' })
+        .onfinish = bit.remove.bind(bit);
+    }
   }
   function avg(list) { return list.length ? list.reduce(function (s, n) { return s + n; }, 0) / list.length : 0; }
   function meters(answers) {
@@ -338,10 +371,15 @@ footer{text-align:center;margin-top:28px}
       var q = questions[current - 1], a = answerOf(q);
       var word = h('span', { className: 'mute' });
       var stars = [1, 2, 3, 4, 5].map(function (n) {
-        var b = button('★', function () { a.stars = n; paint(); changed(); });
+        var b = button('★', function () { a.stars = n; paint(); pop(n); changed(); });
         b.setAttribute('aria-label', n + ' sao: ' + LABELS[n]);
         return b;
       });
+      function pop(n) {
+        stars.forEach(function (b) { b.classList.remove('pop'); });
+        void stars[0].offsetWidth; // chạy lại hiệu ứng khi bấm lần nữa
+        stars.slice(0, n).forEach(function (b, i) { b.style.animationDelay = i * 45 + 'ms'; b.classList.add('pop'); });
+      }
       function paint() {
         stars.forEach(function (b, i) {
           b.classList.toggle('on', i < a.stars);
@@ -414,6 +452,7 @@ footer{text-align:center;margin-top:28px}
             h('div', { className: 'big' }, r.average.toFixed(2) + '/5'), goldStars(r.average)),
           h('div', { className: 'card' }, meters(scored)),
           h('p', { className: 'row' }, button('Viết phiếu khác', formView, 'primary'), button('Xem bảng xếp hạng', rankingView))]);
+        confetti();
       }).catch(function (e) { lock(false); error(e); });
     }
 
@@ -454,7 +493,7 @@ footer{text-align:center;margin-top:28px}
       var rank = 0;
       var cards = list.map(function (p, i) {
         if (i === 0 || p.average !== list[i - 1].average) rank = i + 1;
-        return h('div', { className: 'card rank' },
+        return h('div', { className: 'card rank', style: 'animation-delay:' + Math.min(i, 10) * 60 + 'ms' },
           h('span', { className: 'place' }, ['🥇', '🥈', '🥉'][rank - 1] || String(rank)),
           h('div', { className: 'who' }, h('h3', {}, p.name), h('div', { className: 'mute' }, p.count + ' phiếu')),
           h('div', {}, goldStars(p.average), h('div', { className: 'score' }, p.average.toFixed(2) + '/5')),
@@ -535,7 +574,7 @@ footer{text-align:center;margin-top:28px}
       out.onclick = function () { admin('logout').catch(function () {}); token = null; loginView(); };
       show([h('div', { className: 'row' },
         tabButton('responses', 'Phiếu đã gửi (' + data.responses.length + ')'),
-        tabButton('people', 'Gộp / tách tên'),
+        tabButton('people', 'Đổi / gộp tên'),
         tabButton('questions', 'Sửa câu hỏi (' + data.questions.length + ')'), out), body]);
       if (tab === 'responses') responsesTab(body, data.responses);
       else if (tab === 'people') peopleTab(body, data.people);
@@ -615,7 +654,7 @@ footer{text-align:center;margin-top:28px}
         var all = h('button', {}, 'Tách hết');
         all.onclick = function () { run('splitPeople', { key: p.key }, all); };
         // Tên trùng với tên nhóm không có nút tách riêng vì nó chính là nhóm này
-        detail = h('div', { className: 'qa' }, h('div', { className: 'mute' }, 'Đã gộp từ:'),
+        detail = h('div', { className: 'qa' }, h('div', { className: 'mute' }, 'Tên gốc trong phiếu:'),
           p.members.map(function (m) {
             var one = null;
             if (m.key !== p.key) {
@@ -625,9 +664,16 @@ footer{text-align:center;margin-top:28px}
             return h('p', { className: 'row' }, h('span', {}, m.name + ' (' + m.count + ' phiếu)'), one);
           }), all);
       }
+      var rename = h('button', { type: 'button' }, 'Đổi tên');
+      rename.onclick = function () {
+        var fresh = window.prompt('Tên mới cho "' + p.name + '"', p.name);
+        if (fresh === null || !fresh.trim() || fresh.trim() === p.name) return;
+        run('renamePerson', { key: p.key, name: fresh.trim() }, rename);
+      };
       return h('div', { className: 'card' },
         h('label', { className: 'row' }, box, h('span', {}, p.name)),
         h('div', { className: 'mute' }, p.count + ' phiếu · trung bình ' + p.average.toFixed(2) + '/5'),
+        h('p', {}, rename),
         detail);
     });
     body.append(
