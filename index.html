@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đánh giá năm 2027</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Patrick+Hand&display=swap">
+<script>
+// DÁN LINK APPS SCRIPT (kết thúc bằng /exec) vào giữa hai dấu nháy ở dòng dưới
+window.API_URL = 'https://script.google.com/macros/s/AKfycbwNw309GysTUVpz7n4EdVowT7ps93ww95OGQ8yVIctg47D-itXZ8DHRMns0hAOSTM0Isw/exec';
+</script>
+<style>
+/* Sổ ghi chú năm mới: giấy ô ly, giấy nhớ, mực đỏ. Chỉ dùng giao diện sáng. */
+:root{--paper:#fdfcf8;--grid:#e3ebf3;--card:#fff;--ink:#33312e;--mute:#6f6a62;--line:#d9d4c8;--rule:#dbe6f1;--red:#c0392b;--note:#ffeb80;--tape:rgba(232,190,120,.55);--star:#eda100;--off:#d5d0c4;color-scheme:light;
+--hand:"Patrick Hand","Comic Sans MS",cursive;--body:"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--body);background-color:var(--paper);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+header{padding:18px 0 4px;text-align:center}
+.hny{display:inline-block;position:relative;background:var(--note);padding:18px 30px 12px;transform:rotate(-1.5deg);box-shadow:2px 4px 10px rgba(0,0,0,.14);font-family:var(--hand);line-height:1.15}
+.hny::before,.card::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:18px;margin-left:-36px;background:var(--tape);transform:rotate(-2deg)}
+.hny strong{display:block;font-size:clamp(1.5rem,7vw,2.1rem);font-weight:400;color:var(--red)}
+.hny span{font-size:1.15rem}
+nav{justify-content:center;margin-top:16px}
+h1,h2,h3{font-family:var(--hand);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:2rem;text-align:center;margin-top:20px}
+h2{font-size:1.6rem;margin-top:30px;width:fit-content;padding:0 6px;background:linear-gradient(transparent 58%,var(--note) 58%)}
+h3{font-size:1.2rem}
+.mute{color:var(--mute);font-size:.93rem}
+h1+.mute{text-align:center}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 16px 16px;margin-top:22px;box-shadow:2px 3px 0 rgba(0,0,0,.06);overflow-wrap:anywhere}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,select{width:100%;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:7px 2px}
+textarea{display:block;width:100%;min-height:90px;resize:vertical;font:inherit;line-height:28px;color:inherit;border:1px solid var(--line);border-radius:3px;padding:0 10px 4px;
+background:repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px) local,var(--card)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+button{font:1.1rem/1.4 var(--hand);cursor:pointer;border-radius:4px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);padding:6px 16px;box-shadow:2px 2px 0 rgba(0,0,0,.16)}
+button:active{transform:translate(1px,1px);box-shadow:none}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.danger{color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stars{display:flex;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+.stars button{border:0;background:none;box-shadow:none;padding:0 3px;font:2rem/1.2 var(--body);color:var(--off)}
+.stars button.on{color:var(--star)}
+.stars span{margin-left:8px}
+.gold{color:var(--star);letter-spacing:2px;white-space:nowrap}
+.missing{border-color:var(--red);background:#fff4f2}
+.bar{position:sticky;bottom:0;z-index:2;background:var(--note);padding:10px 16px;margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;box-shadow:0 -2px 8px rgba(0,0,0,.1)}
+progress{width:100%;height:6px;accent-color:var(--red)}
+.err{color:var(--red);font-weight:700;text-align:center}
+.big{font-family:var(--hand);font-size:3.4rem;line-height:1.1;color:var(--red)}
+.meter{display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+summary{cursor:pointer;font-weight:700}
+.rank .open{width:100%}
+.rank{flex-wrap:wrap;display:flex;align-items:center;gap:12px}
+.place{font:1.8rem var(--hand);min-width:36px;text-align:center}
+.who{flex:1;min-width:0}
+.score{font:1.3rem var(--hand);color:var(--red);text-align:right}
+input.pick{width:22px;height:22px;flex:none;accent-color:var(--red)}
+.sliding .hny{transform:none;padding:6px 16px}
+.sliding .hny::before,.sliding .hny span{display:none}
+.sliding .hny strong{font-size:1.25rem}
+.sliding nav{margin-top:10px}
+.slide-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.question{font:1.55rem/1.35 var(--hand);margin:14px 0 6px;min-height:2.7em}
+.controls{margin-top:16px}
+.nav3{display:grid;grid-template-columns:1fr auto 1.3fr;gap:10px}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px;margin-top:20px}
+.dots button{padding:4px 0;box-shadow:none;border-color:var(--line)}
+.dots button.done{background:var(--note)}
+.dots button.now{border:2px solid var(--red)}
+.review{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.review>div{min-width:0}
+@media (prefers-reduced-motion:no-preference){
+.from-right{animation:from-right .25s ease-out}
+.from-left{animation:from-left .25s ease-out}
+@keyframes from-right{from{transform:translateX(24px);opacity:.4}}
+@keyframes from-left{from{transform:translateX(-24px);opacity:.4}}
+}
+body{overflow-x:hidden}
+footer{text-align:center;margin-top:28px}
+.other{margin-top:12px}
+.qa{border-top:1px dashed var(--line);padding:10px 0}
+.qa p{margin:4px 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hny"><strong>Happy New Year 2027 🎉</strong><span>Sổ ghi chú đánh giá năm 2027</span></div>
+    <nav class="row">
+      <button id="nav-form">Viết đánh giá</button>
+      <button id="nav-rank">Xếp hạng</button>
+      <button id="nav-admin">Quản trị</button>
+    </nav>
+  </header>
+  <p id="msg" class="err" role="alert"></p>
+  <main id="app"><p class="mute">Đang tải…</p></main>
+  <footer class="mute">Copyright © 2027 Nguyentienlong</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LABELS = ['', 'Rất kém', 'Kém', 'Bình thường', 'Tốt', 'Xuất sắc'];
+  var RELATIONS = ['Bạn bè', 'Bản thân', 'Người thân', 'Lốp', 'Crush', 'Bạn học', 'Khác'];
+  var app = document.getElementById('app');
+  var msg = document.getElementById('msg');
+  var token = null, questions = [], draft = load('draft2027') || {}, view = 0;
+  draft.answers = draft.answers || {};
+
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function call(action, data) {
+    var url = String(window.API_URL).trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      return Promise.reject(new Error('Chưa dán link Apps Script (kết thúc bằng /exec) vào dòng API_URL trong index.html.'));
+    }
+    // Không đặt header: trình duyệt gửi dạng text/plain nên Apps Script nhận được
+    return fetch(url, { method: 'POST', body: JSON.stringify({ action: action, data: data || {} }) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Không kết nối được máy chủ. Kiểm tra mạng, link /exec và quyền truy cập "Bất kỳ ai".'); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        return r.data;
+      });
+  }
+  function admin(action, data) { data = data || {}; data.token = token; return call(action, data); }
+
+  // Tạo phần tử; chữ người dùng nhập luôn được chèn dạng văn bản (chống XSS)
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k in el) el[k] = props[k]; else el.setAttribute(k, props[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      [].concat(arguments[i]).forEach(function (c) {
+        if (c != null && c !== false) el.append(c);
+      });
+    }
+    return el;
+  }
+  function button(label, fn, cls) {
+    var b = h('button', { type: 'button', className: cls || '' }, label);
+    b.onclick = fn;
+    return b;
+  }
+  function show(nodes) { document.body.classList.remove('sliding'); msg.textContent = ''; app.replaceChildren.apply(app, nodes); window.scrollTo(0, 0); }
+  function error(e) {
+    var text = String((e && e.message) || e).replace(/^Error: /, '');
+    if (text.indexOf('HET_PHIEN') >= 0) { token = null; loginView(); text = 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'; }
+    msg.textContent = text;
+    msg.scrollIntoView({ block: 'center' });
+  }
+  function goldStars(n) {
+    var r = Math.round(n);
+    return h('span', { className: 'gold', title: n + '/5' }, '★★★★★'.slice(0, r) + '☆☆☆☆☆'.slice(0, 5 - r));
+  }
+  function groups(list) {
+    var out = [], map = new Map();
+    list.forEach(function (x) {
+      if (!map.has(x.section)) { map.set(x.section, []); out.push([x.section, map.get(x.section)]); }
+      map.get(x.section).push(x);
+    });
+    return out;
+  }
+  function avg(list) { return list.length ? list.reduce(function (s, n) { return s + n; }, 0) / list.length : 0; }
+  function meters(answers) {
+    return h('div', { className: 'meter' }, groups(answers).map(function (g) {
+      var a = avg(g[1].map(function (x) { return x.stars; }));
+      return [h('span', {}, g[0]), h('span', {}, goldStars(a), ' ' + a.toFixed(1))];
+    }).flat());
+  }
+
+  /* ================= PHIẾU ĐÁNH GIÁ ================= */
+  function formView() {
+    var mine = ++view;
+    show([h('p', { className: 'mute' }, 'Đang tải câu hỏi…')]);
+    call('questions').then(function (list) {
+      if (mine !== view) return;
+      questions = list; renderForm();
+    }).catch(error);
+  }
+
+  function field(label, key, props) {
+    var input = h(props.tag || 'input', Object.assign({ id: key }, props.attrs), props.children || []);
+    if (draft[key]) input.value = draft[key];
+    input.oninput = function () { draft[key] = input.value; save('draft2027', draft); };
+    return h('div', {}, h('label', { htmlFor: key }, label), input);
+  }
+
+  // Trình chiếu: slide 0 là thông tin, 1..N là câu hỏi, N+1 là lời nhắn, N+2 là xem lại
+  function renderForm() {
+    var mine = view, total = questions.length, NOTE = total + 1, REVIEW = total + 2;
+    var current = 0, sending = false;
+
+    function answerOf(q) {
+      return draft.answers[q.id] || (draft.answers[q.id] = { answer: '', stars: 0 });
+    }
+    function done(q) { var a = answerOf(q); return a.stars > 0 && a.answer.trim() !== ''; }
+    function named() { return String(draft.reviewee || '').trim() !== ''; }
+    function firstMissing() {
+      for (var i = 0; i < total; i++) if (!done(questions[i])) return i + 1;
+      return 0;
+    }
+    // Slide xa nhất được phép nhảy tới
+    function maxStep() { return named() ? (firstMissing() || REVIEW) : 0; }
+    function hasContent() {
+      return named() || !!draft.note || questions.some(function (q) {
+        var a = answerOf(q); return a.stars > 0 || a.answer !== '';
+      });
+    }
+    function store() { save('draft2027', draft); }
+
+    // Hỏi lại ngay trên trang trước khi xóa phiếu đang viết
+    function cancelButton(label, controls) {
+      return button(label, function () {
+        var back = current;
+        var ask = h('div', { className: 'card' },
+          h('p', {}, 'Hủy phiếu này? Mọi câu trả lời đang viết sẽ bị xóa.'),
+          h('div', { className: 'row' },
+            button('Xóa phiếu', function () {
+              draft = { answers: {}, reviewer: draft.reviewer }; store(); go(0);
+            }, 'primary'),
+            button('Viết tiếp', function () { go(back); })));
+        controls.replaceWith(ask);
+        ask.scrollIntoView({ block: 'nearest' });
+      }, 'danger');
+    }
+
+    function next() {
+      if (current === 0 && !named()) {
+        error('Hãy nhập tên người được đánh giá.');
+        document.getElementById('reviewee').focus();
+        return;
+      }
+      if (current >= 1 && current <= total && !done(questions[current - 1])) {
+        error('Hãy chấm sao và viết câu trả lời trước khi sang câu tiếp theo.');
+        return;
+      }
+      go(current + 1);
+    }
+
+    function dots() {
+      var limit = maxStep();
+      return h('div', { className: 'dots' }, questions.map(function (q, i) {
+        var b = button(String(i + 1), function () { go(i + 1); },
+          (done(q) ? 'done ' : '') + (current === i + 1 ? 'now' : ''));
+        b.disabled = i + 1 > limit;
+        b.setAttribute('aria-label', 'Tới câu ' + (i + 1));
+        return b;
+      }));
+    }
+
+    // Chọn "Khác" thì hiện ô để tự gõ
+    function relationField() {
+      if (RELATIONS.indexOf(draft.relation) < 0) delete draft.relation;
+      var box = field('Mối quan hệ', 'relation', { tag: 'select', children: RELATIONS.map(function (t) { return h('option', {}, t); }) });
+      var other = field('Ghi mối quan hệ của bạn', 'relationOther', { attrs: { maxLength: 40, placeholder: 'Ví dụ: hàng xóm' } });
+      var select = box.querySelector('select');
+      function toggle() { other.hidden = select.value !== 'Khác'; }
+      select.addEventListener('change', toggle);
+      toggle();
+      other.classList.add('other');
+      box.append(other);
+      return box;
+    }
+    function relation() {
+      if (draft.relation === 'Khác') return String(draft.relationOther || '').trim() || 'Khác';
+      return draft.relation || RELATIONS[0];
+    }
+
+    function coverSlide() {
+      var controls = h('div', { className: 'row controls' });
+      var resume = hasContent() && draft.step > 0;
+      controls.append(
+        h('button', { type: 'submit', className: 'primary' }, 'Bắt đầu →'));
+      if (resume) {
+        controls.append(button('Viết tiếp chỗ đang dở', function () {
+          if (!named()) return next();
+          go(Math.min(draft.step, maxStep()));
+        }));
+      }
+      if (hasContent()) controls.append(cancelButton('Hủy phiếu', controls));
+      return [
+        h('h1', {}, 'Một năm 2027, nhìn lại qua ' + total + ' câu hỏi'),
+        h('p', { className: 'mute' }, 'Mỗi slide một câu hỏi. Mọi người xem được câu trả lời và số sao của bạn dưới tên User_01, User_02…, không kèm tên hay mối quan hệ. Đừng viết điều làm lộ bạn là ai.'),
+        h('div', { className: 'card grid' },
+          field('Bạn là ai?', 'reviewer', { attrs: { maxLength: 80, placeholder: 'Ẩn danh' } }),
+          field('Đánh giá về ai? (bắt buộc)', 'reviewee', { attrs: { maxLength: 80 } }),
+          relationField()),
+        controls];
+    }
+
+    function head(label, position) {
+      return [h('div', { className: 'mute slide-head' },
+        h('span', {}, label), h('span', {}, 'Về: ' + draft.reviewee.trim())),
+        h('progress', { max: total, value: position })];
+    }
+
+    function controlsRow(nextLabel) {
+      var controls = h('div', { className: 'controls nav3' });
+      controls.append(
+        button('← Quay lại', function () { go(current - 1); }),
+        cancelButton('Hủy', controls),
+        h('button', { type: 'submit', className: 'primary' }, nextLabel));
+      return controls;
+    }
+
+    function questionSlide() {
+      var q = questions[current - 1], a = answerOf(q);
+      var word = h('span', { className: 'mute' });
+      var stars = [1, 2, 3, 4, 5].map(function (n) {
+        var b = button('★', function () { a.stars = n; paint(); changed(); });
+        b.setAttribute('aria-label', n + ' sao: ' + LABELS[n]);
+        return b;
+      });
+      function paint() {
+        stars.forEach(function (b, i) {
+          b.classList.toggle('on', i < a.stars);
+          b.setAttribute('aria-pressed', String(i + 1 === a.stars));
+        });
+        word.textContent = a.stars ? LABELS[a.stars] : 'Chưa chấm';
+      }
+      var map = dots();
+      function changed() {
+        msg.textContent = ''; store();
+        var fresh = dots(); map.replaceWith(fresh); map = fresh;
+      }
+      var text = h('textarea', { id: 'answer', value: a.answer, maxLength: 2000, placeholder: 'Viết nhận xét của bạn…' });
+      text.oninput = function () { a.answer = text.value; changed(); };
+      paint();
+      return [
+        h('div', { className: 'card slide' },
+          head('Câu ' + current + '/' + total + ' · ' + q.section, current),
+          h('label', { htmlFor: 'answer', className: 'question' }, q.text),
+          h('div', { className: 'stars' }, stars, word),
+          text),
+        controlsRow(current === total ? 'Xong câu hỏi →' : 'Tiếp theo →'),
+        map];
+    }
+
+    function noteSlide() {
+      return [
+        h('div', { className: 'card slide' },
+          head('Lời nhắn thêm', total),
+          field('Điều bạn muốn nói với người này (không bắt buộc)', 'note', { tag: 'textarea', attrs: { maxLength: 2000 } })),
+        controlsRow('Xem lại →')];
+    }
+
+    function reviewSlide() {
+      var scored = questions.map(function (q) { return answerOf(q).stars; });
+      var controls = controlsRow('Gửi đánh giá ✓');
+      return [
+        h('div', { className: 'card slide' },
+          head('Xem lại trước khi gửi', total),
+          h('div', { className: 'big' }, avg(scored).toFixed(2) + '/5'),
+          questions.map(function (q, i) {
+            return h('div', { className: 'qa review' },
+              h('div', {}, h('div', {}, (i + 1) + '. ' + q.text), goldStars(answerOf(q).stars)),
+              button('Sửa', function () { go(i + 1); }));
+          })),
+        controls];
+    }
+
+    function send(form) {
+      if (sending) return;
+      if (!named()) { go(0); error('Hãy nhập tên người được đánh giá.'); return; }
+      var missing = firstMissing();
+      if (missing) { go(missing); error('Câu này còn thiếu câu trả lời hoặc số sao.'); return; }
+      var name = draft.reviewee.trim();
+      var scored = questions.map(function (q) { return { section: q.section, stars: answerOf(q).stars }; });
+      var buttons = form.querySelectorAll('button');
+      function lock(on) { sending = on; buttons.forEach(function (b) { b.disabled = on; }); }
+      lock(true);
+      call('submit', {
+        reviewer: draft.reviewer, reviewee: name, relation: relation(), note: draft.note,
+        answers: questions.map(function (q) {
+          var a = answerOf(q);
+          return { id: q.id, question: q.text, answer: a.answer, stars: a.stars };
+        })
+      }).then(function (r) {
+        draft = { answers: {}, reviewer: draft.reviewer }; store();
+        show([h('h1', {}, 'Đã gửi đánh giá. Chúc mừng năm mới! 🎆'),
+          h('div', { className: 'card' }, h('div', { className: 'mute' }, 'Điểm trung bình năm 2027 của ' + name),
+            h('div', { className: 'big' }, r.average.toFixed(2) + '/5'), goldStars(r.average)),
+          h('div', { className: 'card' }, meters(scored)),
+          h('p', { className: 'row' }, button('Viết phiếu khác', formView, 'primary'), button('Xem bảng xếp hạng', rankingView))]);
+      }).catch(function (e) { lock(false); error(e); });
+    }
+
+    function go(step) {
+      var from = current;
+      current = Math.max(0, Math.min(step, REVIEW));
+      if (current > 0) draft.step = current;
+      store();
+      var parts = current === 0 ? coverSlide() : current <= total ? questionSlide()
+        : current === NOTE ? noteSlide() : reviewSlide();
+      var form = h('form', { noValidate: true, className: current >= from ? 'from-right' : 'from-left' }, parts);
+      form.onsubmit = function (e) {
+        e.preventDefault(); msg.textContent = '';
+        if (current === REVIEW) send(form); else next();
+      };
+      show([form]);
+      document.body.classList.toggle('sliding', current > 0);
+    }
+
+    // Phím ← → để chuyển slide, Ctrl + Enter để đi tiếp khi đang gõ
+    window.onkeydown = function (e) {
+      if (mine !== view || sending || !app.querySelector('form') || current === 0) return;
+      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && current < REVIEW) { e.preventDefault(); next(); }
+      else if (!typing && e.key === 'ArrowLeft') go(current - 1);
+      else if (!typing && e.key === 'ArrowRight' && current < REVIEW) next();
+    };
+
+    go(0);
+  }
+
+  /* ================= BẢNG XẾP HẠNG ================= */
+  function rankingView() {
+    var mine = ++view;
+    show([h('p', { className: 'mute' }, 'Đang tải bảng xếp hạng…')]);
+    call('leaderboard').then(function (list) {
+      if (mine !== view) return;
+      var rank = 0;
+      var cards = list.map(function (p, i) {
+        if (i === 0 || p.average !== list[i - 1].average) rank = i + 1;
+        return h('div', { className: 'card rank' },
+          h('span', { className: 'place' }, ['🥇', '🥈', '🥉'][rank - 1] || String(rank)),
+          h('div', { className: 'who' }, h('h3', {}, p.name), h('div', { className: 'mute' }, p.count + ' phiếu')),
+          h('div', {}, goldStars(p.average), h('div', { className: 'score' }, p.average.toFixed(2) + '/5')),
+          button('Xem đánh giá', function () { reviewsView(p.key); }, 'open'));
+      });
+      show([h('h1', {}, 'Bảng xếp hạng 2027'),
+        h('p', { className: 'mute' }, 'Điểm trung bình của mỗi người. Bấm "Xem đánh giá" để đọc các phiếu ẩn danh.'),
+        list.length ? h('div', {}, cards) : h('p', { className: 'card' }, 'Chưa có phiếu nào. Hãy là người đầu tiên viết đánh giá.')]);
+    }).catch(function (e) { publicError(mine, e); });
+  }
+
+  function publicError(mine, e) {
+    if (mine !== view) return;
+    show([button('← Bảng xếp hạng', rankingView)]);
+    error(String(e.message).indexOf('HET_PHIEN') >= 0 ? new Error('Máy chủ đang chạy bản cũ. Hãy cập nhật Code.gs và triển khai phiên bản mới.') : e);
+  }
+
+  // Phiếu ẩn danh của một người
+  function reviewsView(key) {
+    var mine = ++view;
+    show([h('p', { className: 'mute' }, 'Đang tải đánh giá…')]);
+    // Đang đăng nhập admin thì lấy thêm tên, mối quan hệ; người thường không nhận được dữ liệu này
+    var extra = token ? admin('adminData').catch(function () { token = null; return null; }) : Promise.resolve(null);
+    Promise.all([call('reviews', { key: key }), extra]).then(function (result) {
+      if (mine !== view) return;
+      var data = result[0];
+      // Cùng thứ tự gửi với User_01, 02…
+      var secret = result[1] ? result[1].responses.filter(function (x) { return x.person === data.name; }).reverse() : [];
+      show([button('← Bảng xếp hạng', rankingView),
+        h('h1', {}, 'Đánh giá về ' + data.name),
+        h('p', { className: 'mute' }, data.reviews.length + ' phiếu · trung bình ' + data.average.toFixed(2) + '/5'),
+        secret.length ? h('p', { className: 'mute' }, 'Bạn đang xem với quyền quản trị. Người khác chỉ thấy User_01, 02…') : null,
+        h('div', {}, data.reviews.map(function (r, i) {
+          var who = secret[i];
+          return h('details', { className: 'card' },
+            h('summary', {}, r.user + (who ? ' · ' + who.reviewer + ' (' + who.relation + ')' : '') + ' ', goldStars(r.average), ' ' + r.average.toFixed(2)),
+            who ? h('p', { className: 'mute' }, new Date(who.time).toLocaleString('vi-VN') + (who.reviewee !== who.person ? ' · tên ghi trong phiếu: ' + who.reviewee : '')) : null,
+            who && who.note ? h('p', {}, 'Lời nhắn thêm: ' + who.note) : null,
+            r.answers.map(function (a) {
+              return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + a.question), goldStars(a.stars), h('p', {}, a.answer));
+            }));
+        }))]);
+    }).catch(function (e) { publicError(mine, e); });
+  }
+
+  /* ================= QUẢN TRỊ ================= */
+  function loginView() {
+    view++;
+    var user = h('input', { id: 'u', autocomplete: 'username' });
+    var pass = h('input', { id: 'p', type: 'password', autocomplete: 'current-password' });
+    var go = h('button', { className: 'primary', type: 'submit' }, 'Đăng nhập');
+    var form = h('form', { className: 'card' },
+      h('div', { className: 'grid' },
+        h('div', {}, h('label', { htmlFor: 'u' }, 'Tài khoản'), user),
+        h('div', {}, h('label', { htmlFor: 'p' }, 'Mật khẩu'), pass)),
+      h('p', {}, go));
+    form.onsubmit = function (e) {
+      e.preventDefault(); go.disabled = true; msg.textContent = '';
+      call('login', { user: user.value.trim(), pass: pass.value })
+        .then(function (r) { token = r.token; adminView('responses'); })
+        .catch(function (err) { go.disabled = false; error(err); });
+    };
+    show([h('h1', {}, 'Đăng nhập quản trị'), form]);
+  }
+
+  function adminView(tab) {
+    var mine = ++view;
+    show([h('p', { className: 'mute' }, 'Đang tải dữ liệu…')]);
+    admin('adminData').then(function (data) {
+      if (mine !== view) return;
+      var body = h('div');
+      function tabButton(id, label) {
+        var b = h('button', { className: id === tab ? 'primary' : '' }, label);
+        b.onclick = function () { adminView(id); };
+        return b;
+      }
+      var out = h('button', {}, 'Đăng xuất');
+      out.onclick = function () { admin('logout').catch(function () {}); token = null; loginView(); };
+      show([h('div', { className: 'row' },
+        tabButton('responses', 'Phiếu đã gửi (' + data.responses.length + ')'),
+        tabButton('people', 'Gộp / tách tên'),
+        tabButton('questions', 'Sửa câu hỏi (' + data.questions.length + ')'), out), body]);
+      if (tab === 'responses') responsesTab(body, data.responses);
+      else if (tab === 'people') peopleTab(body, data.people);
+      else questionsTab(body, data.questions);
+    }).catch(error);
+  }
+
+  function responsesTab(body, all) {
+    if (!all.length) { body.append(h('p', { className: 'card' }, 'Chưa có phiếu nào. Gửi link trang web cho mọi người để họ bắt đầu đánh giá.')); return; }
+    var names = Array.from(new Set(all.map(function (r) { return r.person; }))).sort();
+    var filter = h('select', { id: 'filter' }, h('option', { value: '' }, 'Tất cả mọi người'),
+      names.map(function (n) { return h('option', { value: n }, n); }));
+    var out = h('div');
+    function draw() {
+      var list = all.filter(function (r) { return !filter.value || r.person === filter.value; });
+      var score = avg(list.map(function (r) { return r.average; }));
+      out.replaceChildren(
+        h('div', { className: 'card' },
+          h('div', { className: 'mute' }, list.length + ' phiếu · điểm trung bình'),
+          h('div', { className: 'big' }, score.toFixed(2) + '/5'),
+          meters(list.map(function (r) { return r.answers; }).flat())),
+        h('div', {}, list.map(responseCard)));
+    }
+    function responseCard(r) {
+      var del = h('button', { className: 'danger' }, 'Xóa phiếu này');
+      var armed = false;
+      del.onclick = function () {
+        if (!armed) { armed = true; del.textContent = 'Bấm lần nữa để xóa vĩnh viễn'; return; }
+        del.disabled = true;
+        admin('deleteResponse', { id: r.id }).then(function () { adminView('responses'); }).catch(error);
+      };
+      return h('details', { className: 'card' },
+        h('summary', {}, r.reviewer + ' → ' + r.person + ' ', goldStars(r.average), ' ' + r.average.toFixed(2)),
+        h('p', { className: 'mute' }, r.relation + ' · ' + new Date(r.time).toLocaleString('vi-VN') + (r.reviewee !== r.person ? ' · tên ghi trong phiếu: ' + r.reviewee : '')),
+        r.answers.map(function (a) {
+          return h('div', { className: 'qa' }, h('h3', {}, a.order + '. ' + a.question), goldStars(a.stars), h('p', {}, a.answer));
+        }),
+        r.note ? h('div', { className: 'qa' }, h('h3', {}, 'Lời nhắn thêm'), h('p', {}, r.note)) : null,
+        del);
+    }
+    filter.onchange = draw;
+    body.append(h('div', { className: 'card' }, h('label', { htmlFor: 'filter' }, 'Xem đánh giá về'), filter), out);
+    draw();
+  }
+
+  function peopleTab(body, people) {
+    if (!people.length) { body.append(h('p', { className: 'card' }, 'Chưa có phiếu nào nên chưa có tên để gộp.')); return; }
+    var picked = [];
+    var name = h('input', { id: 'merge-name', maxLength: 80 });
+    name.setAttribute('list', 'merge-names');
+    var names = h('datalist', { id: 'merge-names' });
+    var merge = h('button', { className: 'primary', disabled: true }, 'Gộp');
+    function refresh() {
+      merge.disabled = picked.length < 2;
+      merge.textContent = picked.length < 2 ? 'Chọn ít nhất 2 người' : 'Gộp ' + picked.length + ' người';
+      names.replaceChildren.apply(names, picked.map(function (p) { return h('option', { value: p.name }); }));
+    }
+    function run(action, data, button) {
+      button.disabled = true; msg.textContent = '';
+      admin(action, data).then(function () { adminView('people'); })
+        .catch(function (e) { button.disabled = false; error(e); });
+    }
+    merge.onclick = function () {
+      run('mergePeople', { keys: picked.map(function (p) { return p.key; }), name: name.value }, merge);
+    };
+    var cards = people.map(function (p) {
+      var box = h('input', { type: 'checkbox', className: 'pick' });
+      box.onchange = function () {
+        if (box.checked) picked.push(p);
+        else picked.splice(picked.indexOf(p), 1);
+        name.value = picked.length ? picked[0].name : '';
+        refresh();
+      };
+      var merged = p.members.length > 1 || p.members[0].key !== p.key;
+      var detail = null;
+      if (merged) {
+        var all = h('button', {}, 'Tách hết');
+        all.onclick = function () { run('splitPeople', { key: p.key }, all); };
+        // Tên trùng với tên nhóm không có nút tách riêng vì nó chính là nhóm này
+        detail = h('div', { className: 'qa' }, h('div', { className: 'mute' }, 'Đã gộp từ:'),
+          p.members.map(function (m) {
+            var one = null;
+            if (m.key !== p.key) {
+              one = h('button', {}, 'Tách ra');
+              one.onclick = function () { run('splitPeople', { key: p.key, member: m.key }, one); };
+            }
+            return h('p', { className: 'row' }, h('span', {}, m.name + ' (' + m.count + ' phiếu)'), one);
+          }), all);
+      }
+      return h('div', { className: 'card' },
+        h('label', { className: 'row' }, box, h('span', {}, p.name)),
+        h('div', { className: 'mute' }, p.count + ' phiếu · trung bình ' + p.average.toFixed(2) + '/5'),
+        detail);
+    });
+    body.append(
+      h('p', { className: 'mute' }, 'Đánh dấu các tên thực ra là cùng một người, chọn tên sẽ dùng rồi bấm Gộp. Phiếu gốc được giữ nguyên nên tách lại được.'),
+      h('div', {}, cards), names,
+      h('div', { className: 'bar' }, h('div', {}, h('label', { htmlFor: 'merge-name' }, 'Tên sau khi gộp'), name), merge));
+    refresh();
+  }
+
+  function questionsTab(body, original) {
+    var list = original.map(function (q) { return Object.assign({}, q); });
+    var box = h('div');
+    var status = h('strong', { role: 'status' });
+    function draw() {
+      box.replaceChildren.apply(box, list.map(function (q, i) {
+        var section = h('input', { id: 's' + i, value: q.section, maxLength: 80 });
+        section.setAttribute('list', 'sections');
+        var text = h('textarea', { id: 't' + i, value: q.text, maxLength: 500 });
+        section.oninput = function () { q.section = section.value; status.textContent = 'Chưa lưu'; };
+        text.oninput = function () { q.text = text.value; status.textContent = 'Chưa lưu'; };
+        function btn(label, fn, disabled, cls) {
+          var b = h('button', { type: 'button', disabled: disabled, className: cls || '' }, label);
+          b.onclick = function () { fn(); status.textContent = 'Chưa lưu'; draw(); };
+          return b;
+        }
+        function swap(j) { var t = list[i]; list[i] = list[j]; list[j] = t; }
+        return h('div', { className: 'card' },
+          h('label', { htmlFor: 't' + i }, 'Câu ' + (i + 1)), text,
+          h('label', { htmlFor: 's' + i }, 'Thuộc phần'), section,
+          h('p', { className: 'row' },
+            btn('↑ Lên', function () { swap(i - 1); }, i === 0),
+            btn('↓ Xuống', function () { swap(i + 1); }, i === list.length - 1),
+            btn('Xóa câu', function () { list.splice(i, 1); }, false, 'danger')));
+      }));
+    }
+    var add = h('button', {}, '+ Thêm câu hỏi');
+    add.onclick = function () {
+      list.push({ id: '', section: list.length ? list[list.length - 1].section : 'Khác', text: '' });
+      status.textContent = 'Chưa lưu'; draw();
+      document.getElementById('t' + (list.length - 1)).focus();
+    };
+    var reset = h('button', {}, 'Nạp lại 20 câu mẫu');
+    reset.onclick = function () {
+      admin('defaultQuestions').then(function (d) { list = d; status.textContent = 'Đã nạp mẫu, bấm Lưu để áp dụng'; draw(); }).catch(error);
+    };
+    var saveBtn = h('button', { className: 'primary' }, 'Lưu thay đổi');
+    saveBtn.onclick = function () {
+      saveBtn.disabled = true; msg.textContent = ''; status.textContent = 'Đang lưu…';
+      admin('saveQuestions', { questions: list }).then(function (d) {
+        list = d; draw(); saveBtn.disabled = false; status.textContent = 'Đã lưu';
+      }).catch(function (e) { saveBtn.disabled = false; status.textContent = 'Chưa lưu'; error(e); });
+    };
+    var names = Array.from(new Set(list.map(function (q) { return q.section; })));
+    body.append(
+      h('p', { className: 'mute' }, 'Sửa câu hỏi không làm thay đổi các phiếu đã gửi.'),
+      h('datalist', { id: 'sections' }, names.map(function (n) { return h('option', { value: n }); })),
+      box, h('p', {}, add, ' ', reset),
+      h('div', { className: 'bar' }, status, saveBtn));
+    draw();
+  }
+
+  document.getElementById('nav-form').onclick = formView;
+  document.getElementById('nav-rank').onclick = rankingView;
+  document.getElementById('nav-admin').onclick = function () { if (token) adminView('responses'); else loginView(); };
+  formView();
+})();
+</script>
+</body>
+</html>
