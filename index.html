@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Patrick+Hand&display=swap">
 <script>
 // DÁN LINK APPS SCRIPT (kết thúc bằng /exec) vào giữa hai dấu nháy ở dòng dưới
-window.API_URL = 'https://script.google.com/macros/s/AKfycbxVT_WTGvHD6sIYyng91kPojMlc09u_HGXzyAfhQrAl6Nhp1QaLdB25Sb2M1Mi1LwHWOQ/exec';
+window.API_URL = 'https://script.google.com/macros/s/AKfycby2DQNfIRLGryBaPMbaD-jyKUZszR-_9VE5VHJNda4hGAFLxxXP5UtLLOUVJA5PVPkW2w/exec';
 </script>
 <style>
 /* Sổ ghi chú năm mới: giấy ô ly, giấy nhớ, mực đỏ. Chỉ dùng giao diện sáng. */
@@ -577,7 +577,7 @@ footer{text-align:center;margin-top:28px}
       out.onclick = function () { admin('logout').catch(function () {}); token = null; loginView(); };
       show([h('div', { className: 'row' },
         tabButton('responses', 'Phiếu đã gửi (' + data.responses.length + ')'),
-        tabButton('people', 'Đổi / gộp tên'),
+        tabButton('people', 'Tên và khóa'),
         tabButton('questions', 'Sửa câu hỏi (' + data.questions.length + ')'), out), lockCard(data.locked), body]);
       if (tab === 'responses') responsesTab(body, data.responses);
       else if (tab === 'people') peopleTab(body, data.people);
@@ -590,7 +590,7 @@ footer{text-align:center;margin-top:28px}
     if (typeof locked !== 'boolean') {
       return h('p', { className: 'card' }, 'Chưa dùng được nút khóa: hãy cập nhật Code.gs và triển khai phiên bản mới.');
     }
-    var toggle = button(locked ? 'Mở khóa nhận xét' : 'Khóa nhận xét', function () {
+    var toggle = button(locked ? 'Bỏ khóa tất cả' : 'Khóa tất cả', function () {
       toggle.disabled = true; msg.textContent = '';
       var mine = view;
       admin('setLock', { locked: !locked }).then(function (r) {
@@ -598,8 +598,8 @@ footer{text-align:center;margin-top:28px}
       }).catch(function (e) { toggle.disabled = false; error(e); });
     }, locked ? 'primary' : '');
     var card = h('div', { className: 'card' },
-      h('p', {}, locked ? '🔒 Nội dung nhận xét đang bị khóa. Chỉ quản trị viên đọc được.'
-        : '🔓 Mọi người đang đọc được nội dung nhận xét.'),
+      h('p', {}, locked ? '🔒 Đang khóa nhận xét của tất cả mọi người.'
+        : '🔓 Không khóa tất cả. Khóa riêng từng người trong mục "Tên và khóa".'),
       toggle);
     return card;
   }
@@ -692,10 +692,16 @@ footer{text-align:center;margin-top:28px}
         if (fresh === null || !fresh.trim() || fresh.trim() === p.name) return;
         run('renamePerson', { key: p.key, name: fresh.trim() }, rename);
       };
+      var lock = null;
+      if (typeof p.locked === 'boolean') {
+        lock = button(p.locked ? 'Mở khóa người này' : 'Khóa người này', function () {
+          run('setPersonLock', { key: p.key, locked: !p.locked }, lock);
+        }, p.locked ? 'primary' : '');
+      }
       return h('div', { className: 'card' },
-        h('label', { className: 'row' }, box, h('span', {}, p.name)),
+        h('label', { className: 'row' }, box, h('span', {}, (p.locked ? '🔒 ' : '') + p.name)),
         h('div', { className: 'mute' }, p.count + ' phiếu · trung bình ' + p.average.toFixed(2) + '/5'),
-        h('p', {}, rename),
+        h('p', { className: 'row' }, rename, lock),
         detail);
     });
     body.append(
