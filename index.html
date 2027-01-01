@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đánh giá năm 2027</title>
+<!-- Ảnh bìa hiện khi chia sẻ link -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Happy New Year 2027 - Sổ ghi chú đánh giá">
+<meta property="og:description" content="20 câu hỏi, chấm sao và bảng xếp hạng.">
+<meta property="og:url" content="https://ngtlong54.github.io/people_rating/">
+<meta property="og:image" content="https://ngtlong54.github.io/people_rating/anh-bia.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Patrick+Hand&display=swap">
 <script>
 // DÁN LINK APPS SCRIPT (kết thúc bằng /exec) vào giữa hai dấu nháy ở dòng dưới
@@ -204,12 +213,13 @@ footer{text-align:center;margin-top:28px}
     }
     function done(q) { var a = answerOf(q); return a.stars > 0 && a.answer.trim() !== ''; }
     function named() { return String(draft.reviewee || '').trim() !== ''; }
+    function signed() { return String(draft.reviewer || '').trim() !== ''; }
     function firstMissing() {
       for (var i = 0; i < total; i++) if (!done(questions[i])) return i + 1;
       return 0;
     }
     // Slide xa nhất được phép nhảy tới
-    function maxStep() { return named() ? (firstMissing() || REVIEW) : 0; }
+    function maxStep() { return signed() && named() ? (firstMissing() || REVIEW) : 0; }
     function hasContent() {
       return named() || !!draft.note || questions.some(function (q) {
         var a = answerOf(q); return a.stars > 0 || a.answer !== '';
@@ -234,6 +244,11 @@ footer{text-align:center;margin-top:28px}
     }
 
     function next() {
+      if (current === 0 && !signed()) {
+        error('Hãy nhập tên của bạn.');
+        document.getElementById('reviewer').focus();
+        return;
+      }
       if (current === 0 && !named()) {
         error('Hãy nhập tên người được đánh giá.');
         document.getElementById('reviewee').focus();
@@ -282,16 +297,16 @@ footer{text-align:center;margin-top:28px}
         h('button', { type: 'submit', className: 'primary' }, 'Bắt đầu →'));
       if (resume) {
         controls.append(button('Viết tiếp chỗ đang dở', function () {
-          if (!named()) return next();
+          if (!signed() || !named()) return next();
           go(Math.min(draft.step, maxStep()));
         }));
       }
       if (hasContent()) controls.append(cancelButton('Hủy phiếu', controls));
       return [
         h('h1', {}, 'Một năm 2027, nhìn lại qua ' + total + ' câu hỏi'),
-        h('p', { className: 'mute' }, 'Mỗi slide một câu hỏi. Mọi người xem được câu trả lời và số sao của bạn dưới tên User_01, User_02…, không kèm tên hay mối quan hệ. Đừng viết điều làm lộ bạn là ai.'),
+        h('p', { className: 'mute' }, 'Mỗi slide một câu hỏi. Mọi người xem được câu trả lời và số sao của bạn dưới tên User_01, User_02…, không kèm tên hay mối quan hệ. Quản trị viên xem được tên bạn. Trong câu trả lời, đừng viết điều làm lộ bạn là ai.'),
         h('div', { className: 'card grid' },
-          field('Bạn là ai?', 'reviewer', { attrs: { maxLength: 80, placeholder: 'Ẩn danh' } }),
+          field('Bạn là ai?', 'reviewer', { attrs: { maxLength: 80, placeholder: 'Nhập tên của bạn' } }),
           field('Đánh giá về ai? (bắt buộc)', 'reviewee', { attrs: { maxLength: 80 } }),
           relationField()),
         controls];
@@ -370,6 +385,7 @@ footer{text-align:center;margin-top:28px}
 
     function send(form) {
       if (sending) return;
+      if (!signed()) { go(0); error('Hãy nhập tên của bạn.'); return; }
       if (!named()) { go(0); error('Hãy nhập tên người được đánh giá.'); return; }
       var missing = firstMissing();
       if (missing) { go(missing); error('Câu này còn thiếu câu trả lời hoặc số sao.'); return; }
@@ -438,7 +454,7 @@ footer{text-align:center;margin-top:28px}
           button('Xem đánh giá', function () { reviewsView(p.key); }, 'open'));
       });
       show([h('h1', {}, 'Bảng xếp hạng 2027'),
-        h('p', { className: 'mute' }, 'Điểm trung bình của mỗi người. Bấm "Xem đánh giá" để đọc các phiếu ẩn danh.'),
+        h('p', { className: 'mute' }, 'Điểm trung bình của mỗi người. Bấm "Xem đánh giá" để đọc các phiếu.'),
         list.length ? h('div', {}, cards) : h('p', { className: 'card' }, 'Chưa có phiếu nào. Hãy là người đầu tiên viết đánh giá.')]);
     }).catch(function (e) { publicError(mine, e); });
   }
